@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>R.01 CHANGE ANGLE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.19.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1"
+  }
+}
+</script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;700&display=swap');
+
+    :root {
+      --base-bg: #050608;
+      --panel-bg: rgba(13, 16, 24, 0.6);
+      --glow-violet: #5C00FF;
+      --glow-green: #00FFA8;
+      --glow-ice-blue: #C7F9FF;
+      --metal-light: #DADCE0;
+      --metal-dark: #8C8C95;
+      --text-primary: #DADCE0;
+      --text-secondary: #8C8C95;
+      --danger-glow: #ff2a6d;
+    }
+
+    body {
+      background-color: var(--base-bg);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+      background-image:
+          radial-gradient(ellipse at center, rgba(92, 0, 255, 0.1) 0%, transparent 60%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%235C00FF' fill-opacity='0.04'%3E%3Cpath d='M50 0 L100 25 L100 75 L50 100 L0 75 L0 25 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* --- Core UI Elements --- */
+    .tech-panel {
+        background-color: var(--panel-bg);
+        border: 1px solid rgba(92, 0, 255, 0.5);
+        backdrop-filter: blur(10px);
+        clip-path: polygon(0% 15px, 15px 0%, 100% 0%, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0% 100%);
+        box-shadow: 0 0 25px rgba(92, 0, 255, 0.15), inset 0 0 15px rgba(92, 0, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .tech-button {
+        background-color: rgba(92, 0, 255, 0.2);
+        border: 1px solid var(--glow-violet);
+        color: var(--text-primary);
+        font-weight: 500;
+        clip-path: polygon(0% 5px, 5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%);
+        transition: all 0.2s ease-in-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tech-button:before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(0, 255, 168, 0.2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.3s ease, height 0.3s ease;
+    }
+
+    .tech-button:hover, .tech-button:focus-visible {
+        background-color: rgba(92, 0, 255, 0.4);
+        box-shadow: 0 0 15px var(--glow-violet);
+        color: white;
+        outline: none;
+    }
+    .tech-button:hover:before {
+        width: 200%;
+        height: 200%;
+    }
+    .tech-button:active {
+        transform: scale(0.98);
+        background-color: rgba(0, 255, 168, 0.3);
+    }
+
+    .tech-button.active {
+        background-color: var(--glow-green);
+        border-color: var(--glow-green);
+        color: var(--base-bg);
+        font-weight: bold;
+        box-shadow: 0 0 15px var(--glow-green);
+    }
+    
+    .tech-button.danger:hover {
+        background-color: rgba(255, 42, 109, 0.4);
+        border-color: var(--danger-glow);
+        box-shadow: 0 0 15px var(--danger-glow);
+    }
+    
+    .tech-button:disabled {
+        background-color: rgba(140, 140, 149, 0.1) !important;
+        border-color: var(--metal-dark) !important;
+        color: var(--metal-dark) !important;
+        cursor: not-allowed !important;
+        opacity: 0.6;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+    .tech-button:disabled:before {
+        width: 0 !important;
+        height: 0 !important;
+    }
+    
+    .generate-button {
+      background: linear-gradient(45deg, var(--glow-violet), #00aaff);
+      border: none;
+      color: white;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 5px black;
+      clip-path: polygon(0% 10px, 10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%);
+      transition: all 0.3s ease;
+    }
+    .generate-button:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 25px var(--glow-green), 0 0 15px var(--glow-violet);
+    }
+
+    /* --- Custom Scrollbar --- */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.2);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: var(--glow-violet);
+        border: 2px solid transparent;
+        background-clip: content-box;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: var(--glow-green);
+    }
+
+    /* --- Animations --- */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    @keyframes text-flicker {
+      0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--glow-green); }
+      50% { opacity: 0.8; text-shadow: 0 0 10px var(--glow-green); }
+    }
+    
+    @keyframes progress-bar-fill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    
+    @keyframes blueprint-glow {
+      0%, 100% { filter: grayscale(1) contrast(3) brightness(1.2) invert(1) drop-shadow(0 0 3px var(--glow-green)); opacity: 0.8; }
+      50% { filter: grayscale(1) contrast(3) brightness(1.5) invert(1) drop-shadow(0 0 6px var(--glow-green)); opacity: 1; }
+    }
+    
+    .blueprint-image {
+        animation: blueprint-glow 2.5s infinite ease-in-out;
+    }
+    
+    @keyframes grid-scan {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(100%); }
+    }
+
+    .scan-grid::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image:
+            linear-gradient(var(--glow-green) 1px, transparent 1px),
+            linear-gradient(to right, var(--glow-green) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.2;
+        animation: grid-scan 4s infinite linear;
+    }
+
+
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 10px var(--glow-green), 0 0 5px var(--glow-green); }
+        50% { box-shadow: 0 0 20px var(--glow-green), 0 0 10px var(--glow-green); }
+    }
+    .animate-pulse-glow {
+        animation: pulse-glow 2s infinite ease-in-out;
+    }
+
+    @keyframes scanline {
+      0% { transform: translateY(-10%); }
+      100% { transform: translateY(110%); }
+    }
+    .scanline::after {
+      content: '';
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--glow-green), transparent);
+      opacity: 0.5;
+      animation: scanline 3s infinite linear;
+      pointer-events: none;
+    }
+    
+    @keyframes glow-once {
+      0% { box-shadow: 0 0 25px rgba(92, 0, 255, 0.15), inset 0 0 15px rgba(92, 0, 255, 0.1); }
+      50% { box-shadow: 0 0 35px var(--glow-green), inset 0 0 20px var(--glow-green); border-color: var(--glow-green); }
+      100% { box-shadow: 0 0 25px rgba(92, 0, 255, 0.15), inset 0 0 15px rgba(92, 0, 255, 0.1); }
+    }
+    .animate-glow-once {
+        animation: glow-once 1.5s ease-in-out forwards;
+    }
+
+    @keyframes icon-pop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.25); color: var(--glow-green); }
+        100% { transform: scale(1); }
+    }
+    .animate-icon-pop {
+        animation: icon-pop 0.3s ease-in-out;
+    }
+
+
+    #custom-focus {
+      background-color: var(--metal-light);
+      color: var(--base-bg);
+    }
+    #custom-focus::placeholder {
+      color: var(--metal-dark);
+    }
+
+    /* --- Zoom/Pan specific styles --- */
+    .pannable {
+        cursor: grab;
+        touch-action: none; /* Disables default touch actions like scrolling */
+    }
+
+    .pannable.panning {
+        cursor: grabbing;
+    }
+
+    .zoom-controls {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        gap: 0.5rem;
+        background-color: var(--panel-bg);
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(92, 0, 255, 0.5);
+        backdrop-filter: blur(5px);
+    }
+</style>
+</head>
+  <body class="bg-base-bg text-text-primary">
+    <div id="root"></div>
+    <audio id="audio-click" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YQQAAAA=" preload="auto"></audio>
+    <audio id="audio-load" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YQQAAAA=" preload="auto"></audio>
+    <audio id="audio-success" src="data:audio/wav;base64,UklGRlJDAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YUZhAwAT/4EAD/+BAPb/fwL/fwP/AQAA//8AAP//AAD//wAA//8C//8E//8D//8E//8F//8H//8K//8P//8T//8Z//8h//8r//8z//9D//9U//9q//+P//+j//+6//+S//8C//8A//8AAP//AAD//wAA//8A//8A//8B//8C//8C//8B//8A//8A//8A//8A//8A//8AAP//AAD//wAA//8AAP//AAD//wD//wD//wD//wD//wD//wD//wD//wD//wD//wD//wD//wD//wD//wAA" preload="auto"></audio>
+    <audio id="audio-remove" src="data:audio/wav;base64,UklGRlwBAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YVgBAAD8/vb+6v3S/dj8xfzO/Nb82vzX/Nj82PzZ/Nv84Pzm/Or88v35/wEABgAJAAoACgAKAAkACAAFAAMAAQAAAP7+/f74/vT+7/7p/ur+6f7o/uj+6v7v/vT+9/76/v3//P8=" preload="auto"></audio>
+    <audio id="audio-toggle" src="data:audio/wav;base64,UklGRkoAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YUYAAAD0/vT+5v68/rf+uv66/rr+u/69/sH+yv7R/t3+8f76/wAAAQACAAIAAgABAAAAAP7+/f74/vL+6v7j/tr+wP6s/pz+mv6f/qP+rP7A/tX+5P7t/vn+/f8=" preload="auto"></audio>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
